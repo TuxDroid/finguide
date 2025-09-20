@@ -1,0 +1,53 @@
+
+<div class="ra-dashboard">
+  <header class="ra-header">
+    <h1 class="ra-title">Proposta di Portafoglio</h1>
+  </header>
+
+  <main class="ra-grid">
+    <section class="kpi-column" aria-label="Indicatori chiave">
+      <mat-card class="kpi-card" appearance="outlined">
+        <div class="kpi-label">Confidence</div>
+        <div class="kpi-value">
+          <span class="kpi-number">{{ confidence() | number:'1.0-1' }}</span>
+          <span class="kpi-unit">%</span>
+        </div>
+        <div class="kpi-meta">Basata sui parametri selezionati</div>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <div class="kpi-label">Fee Medie</div>
+        <div class="kpi-value">
+          <span class="kpi-number">{{ avgFees() | number:'1.2-2' }}</span>
+          <span class="kpi-unit">%</span>
+        </div>
+        <div class="kpi-meta">TER ponderato</div>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <div class="kpi-label">Rendimento Medio Atteso</div>
+        <div class="kpi-value">
+          <span class="kpi-number">{{ expReturn() | number:'1.1-1' }}</span>
+          <span class="kpi-unit">% annuo</span>
+        </div>
+        <div class="kpi-meta">Rendimento annualizzato</div>
+      </mat-card>
+
+      <mat-card class="kpi-card" appearance="outlined">
+        <div class="kpi-label">Diversificazione</div>
+        <div class="kpi-value">
+          <span class="kpi-number">{{ enp() | number:'1.1-2' }}</span>
+          <span class="kpi-unit">ENP</span>
+        </div>
+        <div class="kpi-meta">Top-3: {{ top3() | number:'1.0-2' }}%</div>
+      </mat-card>
+
+    </section>
+
+    <mat-card class="chart-panel" appearance="outlined">
+      <div class="chart-wrapper">
+        <canvas #pieCanvas aria-label="Distribuzione portafoglio"></canvas>
+      </div>
+    </mat-card>
+  </main>
+</div>

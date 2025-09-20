@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+
+    <include file="db/changelog/v1/001-extensions.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/010-schema-core.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/020-schema-metrics.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/030-views.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/040-investable-view.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/050-extend-config-weights.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/060-articles-news.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/100-seed-products.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/110-seed-config.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/v1/120-seed-news.xml" relativeToChangelogFile="false"/>
+
+</databaseChangeLog>

@@ -1,0 +1,128 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="060-articles-news-001" author="lucente">
+
+        <createTable tableName="articles" remarks="News normalizzate per homepage">
+            <column name="id" type="TEXT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="url" type="TEXT">
+                <constraints nullable="false" unique="true"/>
+            </column>
+
+            <column name="title" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="summary" type="TEXT"/>
+
+            <column name="source" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="language" type="TEXT" defaultValue="en"/>
+
+            <column name="tickers" type="TEXT[]" defaultValueComputed="'{}'::text[]"/>
+
+            <column name="published_at" type="TIMESTAMPTZ">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="tsv" type="tsvector"/>
+
+            <column name="created_at" type="TIMESTAMPTZ" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <sql>
+            ALTER TABLE articles
+            ADD CONSTRAINT chk_articles_language
+            CHECK (language IN ('it','en'));
+        </sql>
+
+        <sql splitStatements="false" endDelimiter=";">
+            <![CDATA[
+CREATE OR REPLACE FUNCTION articles_tsv_refresh() RETURNS trigger
+LANGUAGE plpgsql
+AS $fn$
+BEGIN
+  NEW.tsv :=
+    setweight(
+      to_tsvector(
+        (CASE WHEN NEW.language = 'it'
+              THEN 'italian'::pg_catalog.regconfig
+              ELSE 'english'::pg_catalog.regconfig END),
+        unaccent(coalesce(NEW.title,'')) ), 'A')
+  ||
+    setweight(
+      to_tsvector(
+        (CASE WHEN NEW.language = 'it'
+              THEN 'italian'::pg_catalog.regconfig
+              ELSE 'english'::pg_catalog.regconfig END),
+        unaccent(coalesce(NEW.summary,'')) ), 'B');
+  RETURN NEW;
+END;
+$fn$;
+]]>
+        </sql>
+
+        <sql>
+            UPDATE articles SET tsv =
+            setweight(
+            to_tsvector(
+            (CASE WHEN language = 'it'
+            THEN 'italian'::pg_catalog.regconfig
+            ELSE 'english'::pg_catalog.regconfig END),
+            unaccent(coalesce(title,'')) ), 'A')
+            ||
+            setweight(
+            to_tsvector(
+            (CASE WHEN language = 'it'
+            THEN 'italian'::pg_catalog.regconfig
+            ELSE 'english'::pg_catalog.regconfig END),
+            unaccent(coalesce(summary,'')) ), 'B')
+            WHERE tsv IS NULL;
+        </sql>
+
+        <sql>
+            DROP TRIGGER IF EXISTS trg_articles_tsv_biu ON articles;
+            CREATE TRIGGER trg_articles_tsv_biu
+            BEFORE INSERT OR UPDATE OF title, summary, language
+            ON articles
+            FOR EACH ROW
+            EXECUTE FUNCTION articles_tsv_refresh();
+        </sql>
+
+        <sql>
+            CREATE INDEX IF NOT EXISTS idx_articles_tsv_gin
+            ON articles USING GIN (tsv);
+        </sql>
+
+        <sql>
+            CREATE INDEX IF NOT EXISTS idx_articles_tickers_gin
+            ON articles USING GIN (tickers);
+        </sql>
+
+        <sql>
+            CREATE INDEX IF NOT EXISTS idx_articles_title_trgm
+            ON articles USING GIN (title gin_trgm_ops);
+        </sql>
+
+        <sql>
+            CREATE INDEX IF NOT EXISTS idx_articles_published_desc
+            ON articles (published_at DESC, id DESC);
+        </sql>
+
+        <sql>
+            CREATE INDEX IF NOT EXISTS idx_articles_published_brin
+            ON articles USING BRIN (published_at);
+        </sql>
+
+    </changeSet>
+
+</databaseChangeLog>

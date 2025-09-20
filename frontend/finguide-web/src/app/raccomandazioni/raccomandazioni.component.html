@@ -1,0 +1,132 @@
+<div class="raccomandazioni-layout">
+    <div class="raccomandazioni-top">
+        <div class="raccomandazioni-layout">
+            <div class="raccomandazioni-row raccomandazioni-row-top">
+                <div class="raccomandazioni-col raccomandazioni-col-1">
+                    <form [formGroup]="request">
+                        <mat-vertical-stepper [linear]='true' #stepper>
+                            <mat-step [optional]="false">
+                                <ng-template matStepLabel>Dati generali</ng-template>
+
+                                <mat-form-field>
+                                    <mat-label>Età</mat-label>
+                                    <input matInput type="number" placeholder="Età" formControlName="age" required />
+                                </mat-form-field>
+
+                                <mat-form-field>
+                                    <mat-label>Rischio</mat-label>
+                                    <mat-select formControlName="risk" required>
+                                        <mat-option *ngFor="let risk of riskMap" [value]="risk">{{ risk }}</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+
+                                <mat-form-field>
+                                    <mat-label>Orizzonte</mat-label>
+                                    <mat-select formControlName="horizon" required>
+                                        <mat-option *ngFor="let horizon of horizonMap" [value]="horizon">{{ horizon }}</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+
+                                <mat-form-field>
+                                    <mat-label>Liquidità</mat-label>
+                                    <mat-select formControlName="liquidity" required>
+                                        <mat-option *ngFor="let liquidity of liquidityMap" [value]="liquidity">{{ liquidity }}</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+
+                                <mat-form-field>
+                                    <mat-label>Target Ritorni %</mat-label>
+                                    <input matInput type="number" placeholder="Target Ritorni %"
+                                        formControlName="targetReturnPct" required />
+                                </mat-form-field>
+
+                            </mat-step>
+
+                            <mat-step [optional]="true">
+                                <ng-template matStepLabel>Avanzate</ng-template>
+                                <mat-form-field>
+                                    <mat-label>Min. numero posizioni</mat-label>
+                                    <input matInput type="number" placeholder="Min. numero posizioni"
+                                        formControlName="minPositions" />
+                                </mat-form-field>
+
+                                <mat-form-field>
+                                    <mat-label>Max. numero posizioni</mat-label>
+                                    <input matInput type="number" placeholder="Max. numero posizioni"
+                                        formControlName="maxPositions" />
+                                </mat-form-field>
+
+                                <mat-form-field>
+                                    <mat-label>Profilo ESG</mat-label>
+                                    <mat-select formControlName="esgPreference" required>
+                                        <mat-option *ngFor="let esg of esgMap" [value]="esg">{{ esg }}</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+
+                                <div class="category-caps-table">
+                                    <table class="category-caps-table-inner">
+                                        <thead>
+                                            <tr>
+                                                <th>Categoria</th>
+                                                <th>Valore (%)</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr *ngFor="let cap of categoryCapsArray; let i = index">
+                                                <td>
+                                                    <ng-container *ngIf="categories$ | async as cats">
+                                                        <mat-form-field>
+                                                            <mat-label>Categoria</mat-label>
+                                                            <mat-select [(ngModel)]="categoryCapsArray[i].category"
+                                                                [ngModelOptions]="{standalone: true}">
+                                                                <mat-option
+                                                                    *ngFor="let category of (cats | availableCategories: usedCategories(i) : categoryCapsArray[i].category)"
+                                                                    [value]="category">{{ category }}</mat-option>
+                                                            </mat-select>
+                                                        </mat-form-field>
+                                                    </ng-container>
+                                                </td>
+                                                <td>
+                                                    <mat-form-field>
+                                                        <mat-label>Valore (%)</mat-label>
+                                                        <input matInput type="number" min="0" max="100"
+                                                            [(ngModel)]="categoryCapsArray[i].cap"
+                                                            [ngModelOptions]="{standalone: true}" />
+                                                    </mat-form-field>
+                                                </td>
+                                                <td>
+                                                    <button mat-icon-button color="warn" (click)="removeCategoryCap(i)"
+                                                        type="button"><mat-icon>delete</mat-icon></button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <button mat-stroked-button color="primary" (click)="addCategoryCap()"
+                                        type="button"><mat-icon>add</mat-icon> Aggiungi categoria</button>
+
+                                </div>
+
+                            </mat-step>
+                        </mat-vertical-stepper>
+                        <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="request.invalid"
+                            style="margin-top: 1.5rem; width: 100%;">
+                            <mat-icon>send</mat-icon> Calcola
+                        </button>
+                    </form>
+                </div>
+                <div class="raccomandazioni-col raccomandazioni-col-2">
+
+                    <app-dashboard></app-dashboard>
+
+                </div>
+            </div>
+            <div class="raccomandazioni-row raccomandazioni-row-bottom">
+                
+                <app-portfolio-details></app-portfolio-details>
+
+            </div>
+        </div>
+
+    </div>
+</div>

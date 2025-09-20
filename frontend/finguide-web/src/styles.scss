@@ -1,0 +1,90 @@
+@use './styles/themes.scss' as theme;
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+
+body {
+  color-scheme: dark;
+  --mat-sys-surface: #181c23;
+  --mat-sys-on-surface: #f5f7fa;
+  --mat-sys-primary: #42a5f5;
+  --mat-sys-secondary: #ffb300;
+  --mat-sys-success: #66bb6a;
+  --mat-sys-error: #ef5350;
+  --mat-sys-outline: #232733;
+  --mat-sys-card: #232733;
+  --mat-sys-border: #232733;
+  --mat-sys-table-header: #232733;
+  --mat-sys-table-row: #232733;
+  --mat-sys-table-alt-row: #232733;
+  --mat-sys-on-primary: #fff;
+  --mat-sys-on-secondary: #181c23;
+  --mat-sys-on-card: #f5f7fa;
+  --mat-sys-on-table: #f5f7fa;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+// Card e dati
+mat-card, .mat-mdc-card, .mat-card {
+  background: var(--mat-sys-card) !important;
+  color: var(--mat-sys-on-card);
+  border-radius: 16px;
+  box-shadow: 0 2px 16px 0 rgba(0,0,0,0.18);
+}
+
+.kpi-number, .kpi-unit {
+  color: var(--mat-sys-primary);
+}
+.kpi-meta {
+  color: #b0b8c1;
+}
+
+// Tabelle
+table, th, td {
+  background: var(--mat-sys-table-row);
+  color: var(--mat-sys-on-table);
+  border-color: var(--mat-sys-border);
+}
+th, .mat-header-cell {
+  font-weight: bold !important;
+}
+
+// Pulsanti
+button, .mat-mdc-button, .mat-raised-button, .mat-stroked-button, .mat-flat-button {
+  color: var(--mat-sys-on-primary);
+  background: var(--mat-sys-primary);
+  border-radius: 8px;
+  border: none;
+  transition: background 0.2s;
+}
+button.mat-stroked-button, .mat-mdc-stroked-button {
+  background: transparent;
+  color: var(--mat-sys-primary);
+  border: 1.5px solid var(--mat-sys-primary);
+}
+button:active, button:focus {
+  outline: 2px solid var(--mat-sys-secondary);
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.mat-step-label, .mat-step-label-active, .mat-step-label-selected, .mat-step-label .mat-step-text-label {
+  font-weight: bold !important;
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+  <changeSet id="020-metrics-snapshot" author="lucente">
+    <createTable tableName="metrics_snapshot">
+      <column name="product_id" type="bigint">
+        <constraints nullable="false" referencedTableName="products" referencedColumnNames="id" foreignKeyName="fk_metrics_product" deleteCascade="true"/>
+      </column>
+      <column name="as_of_date" type="date"><constraints nullable="false"/></column>
+      <column name="price" type="numeric(18,6)"/>
+      <column name="vol_daily_30d" type="numeric(9,6)"/>
+      <column name="return_1y" type="numeric(9,6)"/>
+      <column name="provider" type="text"/>
+      <column name="quality" type="smallint"/>
+      <column name="raw" type="jsonb"/>
+    </createTable>
+
+    <addPrimaryKey tableName="metrics_snapshot" columnNames="product_id, as_of_date" constraintName="pk_metrics_snapshot"/>
+
+    <createIndex tableName="metrics_snapshot" indexName="idx_metrics_latest">
+      <column name="product_id"/>
+      <column name="as_of_date" descending="true"/>
+    </createIndex>
+  </changeSet>
+
+</databaseChangeLog>

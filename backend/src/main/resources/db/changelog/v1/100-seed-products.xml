@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+  <changeSet id="100-seed-products" author="lucente">
+    <loadData tableName="products" file="db/changelog/data/products.csv" separator=",">
+
+      <column header="id"                     name="ext_id"                 type="STRING"/>
+      <column header="name"                   name="name"                   type="STRING"/>
+      <column header="category"               name="category"               type="STRING"/>
+      <column header="risk"                   name="risk"                   type="STRING"/>
+      <column header="horizon"                name="horizon"                type="STRING"/>
+      <column header="liquidity"              name="liquidity"              type="STRING"/>
+      <column header="fee_bps"                name="fee_bps"                type="NUMERIC"/>
+      <column header="expected_return_pct"    name="expected_return_pct"    type="NUMERIC"/>
+      <column header="esg_score"              name="esg_score"              type="NUMERIC"/>
+      <column header="tags"                   name="tags"                   type="STRING"/>
+      <column header="extensions"             name="extensions"             type="JSON"/>
+    </loadData>
+  </changeSet>
+</databaseChangeLog>

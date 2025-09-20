@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+  <changeSet id="110-seed-config-weights" author="lucente">
+    <insert tableName="config_weights">
+      <column name="risk_fit" valueNumeric="0.40"/>
+      <column name="horizon_fit" valueNumeric="0.30"/>
+      <column name="liquidity_fit" valueNumeric="0.15"/>
+      <column name="fee" valueNumeric="0.05"/>
+      <column name="esg" valueNumeric="0.10"/>
+      <column name="active" valueBoolean="true"/>
+    </insert>
+  </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+  <changeSet id="030-mv-latest-metrics" author="lucente" runInTransaction="false">
+    <sql>
+      CREATE MATERIALIZED VIEW IF NOT EXISTS mv_latest_metrics AS
+      SELECT DISTINCT ON (product_id)
+        product_id, as_of_date, price, vol_daily_30d, return_1y
+      FROM metrics_snapshot
+      ORDER BY product_id, as_of_date DESC;
+    </sql>
+    <sql>CREATE UNIQUE INDEX IF NOT EXISTS uq_mv_latest_metrics_pid ON mv_latest_metrics (product_id)</sql>
+  </changeSet>
+
+  <changeSet id="031-view-catalog" author="lucente">
+    <sql>
+      CREATE OR REPLACE VIEW vw_catalog AS
+      SELECT p.*, m.as_of_date, m.price, m.vol_daily_30d, m.return_1y
+      FROM products p
+      LEFT JOIN mv_latest_metrics m ON m.product_id = p.id;
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+  <changeSet id="100-seed-products" author="lucente">
+
+    <createTable tableName="articles_seed_stage">
+      <column name="id"                type="TEXT"/>
+      <column name="url"               type="TEXT"/>
+      <column name="title"             type="TEXT"/>
+      <column name="summary"           type="TEXT"/>
+      <column name="source"            type="TEXT"/>
+      <column name="language"          type="TEXT"/>
+      <column name="tickers_str"       type="TEXT"/>
+      <column name="published_at_str"  type="TEXT"/>
+      <column name="created_at_str"    type="TEXT"/>
+    </createTable>
+
+    <loadData
+            file="db/changelog/data/news.csv"
+            tableName="articles_seed_stage"
+            separator=";">
+      <column header="id"               type="STRING"/>
+      <column header="url"              type="STRING"/>
+      <column header="title"            type="STRING"/>
+      <column header="summary"          type="STRING"/>
+      <column header="source"           type="STRING"/>
+      <column header="language"         type="STRING"/>
+      <column header="tickers_str"      type="STRING"/>
+      <column header="published_at_str" type="STRING"/>
+      <column header="created_at_str"   type="STRING"/>
+    </loadData>
+
+    <sql>
+      INSERT INTO articles (id, url, title, summary, source, language, tickers, published_at, created_at)
+      SELECT
+      s.id,
+      s.url,
+      s.title,
+      s.summary,
+      s.source,
+      CASE WHEN lower(s.language) IN ('it','en') THEN lower(s.language) ELSE 'en' END AS language,
+      CASE
+      WHEN s.tickers_str IS NULL OR btrim(s.tickers_str) = '' THEN ARRAY[]::text[]
+      WHEN s.tickers_str ~ '^\{.*\}$' THEN s.tickers_str::text[]
+      WHEN left(s.tickers_str,6) = 'ARRAY[' THEN (s.tickers_str)::text[]
+      ELSE string_to_array(regexp_replace(s.tickers_str, '\s+', '', 'g'), ',')::text[]
+      END AS tickers,
+      NULLIF(s.published_at_str,'')::timestamptz,
+      NULLIF(s.created_at_str,'')::timestamptz
+      FROM articles_seed_stage s
+      ON CONFLICT (url) DO UPDATE SET
+      title        = EXCLUDED.title,
+      summary      = EXCLUDED.summary,
+      source       = EXCLUDED.source,
+      language     = EXCLUDED.language,
+      tickers      = EXCLUDED.tickers,
+      published_at = EXCLUDED.published_at
+      WHERE articles.published_at IS NULL
+      OR EXCLUDED.published_at IS NULL
+      OR articles.published_at &lt; EXCLUDED.published_at;
+    </sql>
+
+    <dropTable tableName="articles_seed_stage"/>
+
+  </changeSet>
+</databaseChangeLog>

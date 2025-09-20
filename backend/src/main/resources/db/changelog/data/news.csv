@@ -1,0 +1,6 @@
+id;url;title;summary;source;language;tickers_str;published_at_str;created_at_str
+a1;https://www.ft.com/content/btp-spread;Spread BTP-Bund ai massimi dal 2020;Lo spread sale sopra quota 200 punti base.;Financial Times;it;AAPL,MSFT;2024-09-10T09:30:00+02:00;2024-09-10T09:30:00+02:00
+a2;https://finance.yahoo.com/news/fed-rate-hike;FED pronta a nuovo rialzo;Powell annuncia possibile rialzo dei tassi a settembre.;Yahoo Finance;en;{ENEL.MI,BTP};2024-09-11T15:45:00+02:00;2024-09-11T15:45:00+02:00
+a3;https://www.ilsole24ore.com/art/oil-prices;Prezzo del petrolio in rialzo;Il Brent supera i 95 dollari al barile.;Il Sole 24 Ore;it;ENI.MI;2024-09-12T08:00:00+02:00;2024-09-12T08:00:00+02:00
+a4;https://www.reuters.com/markets/ecb-inflation;BCE: inflazione sotto osservazione;Lagarde: pronti a ulteriori misure se necessario.;Reuters;en;;2024-09-13T12:15:00+02:00;2024-09-13T12:15:00+02:00
+a5;https://www.ft.com/content/tesla-earnings;Tesla supera le attese;Ricavi e utili in crescita, titolo vola in borsa.;Financial Times;en;TSLA;2024-09-14T18:20:00+02:00;2024-09-14T18:20:00+02:00

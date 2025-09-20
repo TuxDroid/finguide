@@ -1,0 +1,1 @@
+python feed.py --outfile ./products.csv --max-stocks 40000 --max-etfs 40000 --max-crypto 4000 --bonds 50000

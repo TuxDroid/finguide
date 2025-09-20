@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+  <changeSet id="010-products" author="lucente">
+    <createTable tableName="products">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="ext_id" type="text">
+        <constraints nullable="false" unique="true"/>
+      </column>
+
+      <column name="name" type="text">
+        <constraints nullable="false"/>
+      </column>
+      <column name="category" type="text">
+        <constraints nullable="false"/>
+      </column>
+      <column name="risk" type="text">
+        <constraints nullable="false"/>
+      </column>
+      <column name="horizon" type="text">
+        <constraints nullable="false"/>
+      </column>
+      <column name="liquidity" type="text">
+        <constraints nullable="false"/>
+      </column>
+      <column name="fee_bps" type="int">
+        <constraints nullable="false"/>
+      </column>
+
+      <column name="expected_return_pct" type="numeric(6,2)"/>
+      <column name="esg_score" type="numeric(5,2)"/>
+      <column name="tags" type="text"/>
+      <column name="extensions" type="jsonb"/>
+
+      <column name="status" type="text" defaultValue="ACTIVE">
+        <constraints nullable="false"/>
+      </column>
+      <column name="created_at" type="timestamptz" defaultValueComputed="CURRENT_TIMESTAMP"/>
+      <column name="updated_at" type="timestamptz" defaultValueComputed="CURRENT_TIMESTAMP"/>
+    </createTable>
+
+    <sql>
+      ALTER TABLE products
+      ADD CONSTRAINT ck_products_category
+      CHECK (category IN ('DEPOSIT','ETF_BOND','ETF_EQUITY','EQUITY','BOND_SINGLE','CRYPTO')),
+      ADD CONSTRAINT ck_products_risk
+      CHECK (risk IN ('LOW','MEDIUM','HIGH')),
+      ADD CONSTRAINT ck_products_horizon
+      CHECK (horizon IN ('SHORT','MEDIUM','LONG')),
+      ADD CONSTRAINT ck_products_liquidity
+      CHECK (liquidity IN ('LOW','MEDIUM','HIGH')),
+      ADD CONSTRAINT ck_products_status
+      CHECK (status IN ('ACTIVE','INACTIVE'));
+    </sql>
+
+    <createIndex tableName="products" indexName="idx_products_main_filters">
+      <column name="category"/><column name="risk"/><column name="horizon"/>
+    </createIndex>
+    <createIndex tableName="products" indexName="idx_products_liquidity">
+      <column name="liquidity"/>
+    </createIndex>
+    <createIndex tableName="products" indexName="idx_products_fee">
+      <column name="fee_bps"/>
+    </createIndex>
+
+    <sql>CREATE INDEX IF NOT EXISTS idx_products_name_trgm ON products USING gin (name gin_trgm_ops);</sql>
+    <sql>CREATE INDEX IF NOT EXISTS idx_products_extensions ON products USING gin (extensions);</sql>
+    <sql>
+      CREATE INDEX IF NOT EXISTS idx_products_tags_gin
+      ON products USING gin ((string_to_array(NULLIF(tags,''), '|')));
+    </sql>
+
+    <sql splitStatements="false"><![CDATA[
+      CREATE OR REPLACE FUNCTION trg_set_updated_at()
+      RETURNS trigger
+      LANGUAGE plpgsql
+      AS $function$
+      BEGIN
+        NEW.updated_at = now();
+        RETURN NEW;
+      END;
+      $function$;
+      ]]>
+    </sql>
+
+    <sql>DROP TRIGGER IF EXISTS set_updated_at ON products;</sql>
+    <sql>
+      CREATE TRIGGER set_updated_at
+      BEFORE UPDATE ON products
+      FOR EACH ROW
+      EXECUTE FUNCTION trg_set_updated_at();
+    </sql>
+
+  </changeSet>
+
+  <changeSet id="011-config-weights" author="lucente">
+    <createTable tableName="config_weights">
+      <column name="id" type="uuid" defaultValueComputed="gen_random_uuid()">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="risk_fit" type="numeric(5,4)"><constraints nullable="false"/></column>
+      <column name="horizon_fit" type="numeric(5,4)"><constraints nullable="false"/></column>
+      <column name="liquidity_fit" type="numeric(5,4)"><constraints nullable="false"/></column>
+      <column name="fee" type="numeric(5,4)"><constraints nullable="false"/></column>
+      <column name="esg" type="numeric(5,4)"><constraints nullable="false"/></column>
+      <column name="active" type="boolean" defaultValueBoolean="true"><constraints nullable="false"/></column>
+      <column name="created_at" type="timestamptz" defaultValueComputed="CURRENT_TIMESTAMP"/>
+    </createTable>
+
+    <createIndex tableName="config_weights" indexName="uq_config_weights_active" unique="true">
+      <column name="active"/>
+    </createIndex>
+  </changeSet>
+
+  <changeSet id="012-imports-audit" author="lucente">
+    <createTable tableName="imports_audit">
+      <column name="id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="filename" type="text"><constraints nullable="false"/></column>
+      <column name="dry_run" type="boolean"><constraints nullable="false"/></column>
+      <column name="status" type="text"><constraints nullable="false"/></column>
+      <column name="error_count" type="int" defaultValueNumeric="0"/>
+      <column name="created_at" type="timestamptz" defaultValueComputed="CURRENT_TIMESTAMP"/>
+    </createTable>
+
+    <sql>
+      ALTER TABLE imports_audit
+      ADD CONSTRAINT ck_import_status
+      CHECK (status IN ('OK','ERROR','PARTIAL'));
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>
